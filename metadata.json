@@ -1,0 +1,6 @@
+{
+  "name": "SkyDeck",
+  "description": "Night-cockpit-glass aviation weather app that fetches and decodes live NOAA/FAA METAR and TAF reports in plain English with voice briefings, interactive token decoding, and a runway crosswind compass.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

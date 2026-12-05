@@ -1,0 +1,72 @@
+<resources>
+    <string name="app_name">SkyDeck</string>
+
+    <!-- Navigation -->
+    <string name="nav_briefing">Briefing</string>
+    <string name="nav_map">Map</string>
+    <string name="nav_wind">Wind</string>
+    <string name="nav_forecast">Forecast</string>
+    <string name="nav_stations">Stations</string>
+
+    <!-- Search & Header -->
+    <string name="search_placeholder">Search ICAO or airport (e.g. KSEA, JFK)</string>
+    <string name="action_refresh">Refresh live weather</string>
+    <string name="action_settings">Units &amp; Voice settings</string>
+    <string name="action_favorite_add">Pin station to favorites</string>
+    <string name="action_favorite_remove">Remove station from favorites</string>
+    <string name="action_clear_search">Clear search</string>
+
+    <!-- Voice Briefing -->
+    <string name="voice_listen">Listen to Briefing</string>
+    <string name="voice_stop">Stop Briefing</string>
+    <string name="voice_listen_taf">Listen to Forecast</string>
+    <string name="voice_style_plain">Plain English</string>
+    <string name="voice_style_atis">Cockpit ATIS</string>
+    <string name="voice_speaking_label">Reading conditions aloud</string>
+    <string name="voice_unavailable">Device text-to-speech engine unavailable</string>
+
+    <!-- Briefing Sections -->
+    <string name="section_plain_english">Plain-English Briefing</string>
+    <string name="section_raw_metar">Interactive Raw METAR</string>
+    <string name="tap_token_hint">Tap any code chip to decode what it means</string>
+    <string name="section_instruments">Current Conditions</string>
+    <string name="section_clouds">Sky &amp; Cloud Layers</string>
+    <string name="section_remarks">Decoded Remarks</string>
+    <string name="badge_cached_offline">Cached · Offline</string>
+    <string name="badge_live">Live NOAA/FAA</string>
+
+    <!-- Empty & Error -->
+    <string name="welcome_title">Night Cockpit Weather</string>
+    <string name="welcome_subtitle">Pull live global METARs, decode them in plain English, and listen hands-free.</string>
+    <string name="quick_pick_stations">Popular Reporting Stations</string>
+    <string name="retry">Retry</string>
+
+    <!-- Wind Tab -->
+    <string name="wind_title">Wind &amp; Runway Crosswind</string>
+    <string name="wind_custom_heading">Custom Runway Heading</string>
+    <string name="wind_runways_label">Airport Runways</string>
+    <string name="wind_no_runways">No published runway data — dial any heading below</string>
+
+    <!-- Forecast Tab -->
+    <string name="forecast_title">TAF Terminal Forecast</string>
+    <string name="forecast_raw_toggle">Raw TAF Code</string>
+    <string name="forecast_unavailable_title">No Active TAF Published</string>
+    <string name="forecast_unavailable_body">Smaller regional stations often report live METARs without a dedicated Terminal Aerodrome Forecast.</string>
+
+    <!-- Stations Tab -->
+    <string name="stations_nearby_title">Nearby Reporting Stations</string>
+    <string name="stations_find_nearby">Scan Nearby</string>
+    <string name="stations_favorites_title">Pinned Favorites</string>
+    <string name="stations_recent_title">Recent Lookups</string>
+    <string name="stations_empty_favorites">Star any airport to pin it here for quick flight-deck access.</string>
+    <string name="stations_location_rationale">Uses coarse device location only when you tap Scan Nearby to find airports within ~60 nm.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Flight Deck Settings</string>
+    <string name="settings_temp_unit">Temperature</string>
+    <string name="settings_wind_unit">Wind Speed</string>
+    <string name="settings_pressure_unit">Barometric Pressure</string>
+    <string name="settings_voice_style">Voice Briefing Style</string>
+    <string name="settings_voice_speed">Voice Speech Speed</string>
+    <string name="done">Done</string>
+</resources>
