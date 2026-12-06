@@ -157,6 +157,8 @@ class WeatherRepository(
                         windSpeedKt = decoded.windSpeedKt,
                         windGustKt = decoded.windGustKt,
                         rawOb = decoded.rawOb,
+                        lat = sLat,
+                        lon = sLon,
                     )
                 }
                 .sortedBy { it.distanceNm }

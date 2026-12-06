@@ -204,6 +204,8 @@ data class NearbyStationSummary(
     val windSpeedKt: Int?,
     val windGustKt: Int?,
     val rawOb: String,
+    val lat: Double = 0.0,
+    val lon: Double = 0.0,
 )
 
 enum class VoiceSource {
@@ -218,3 +220,25 @@ data class VoicePlaybackState(
     val activeSource: VoiceSource = VoiceSource.NONE,
     val errorMessage: String? = null,
 )
+
+data class GeoPoint(
+    val lat: Double,
+    val lon: Double,
+)
+
+data class MapRunwayGeometry(
+    val ref: String,
+    val points: List<GeoPoint>,
+    val headingDeg: Int,
+    val lengthFt: Int?,
+    val widthFt: Int?,
+    val surface: String?,
+    val isEstimated: Boolean = false,
+)
+
+enum class MapLayerMode(val id: String, val label: String) {
+    SATELLITE("satellite", "Satellite"),
+    DARK("dark", "Dark Map"),
+    DIAGRAM("diagram", "Diagram"),
+}
+

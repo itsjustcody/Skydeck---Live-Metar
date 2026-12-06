@@ -10,9 +10,12 @@ import com.example.data.local.StationEntity
 import com.example.data.local.UserPreferencesRepository
 import com.example.data.location.LocationProvider
 import com.example.data.network.AwcApiService
+import com.example.data.network.RunwayGeometryFetcher
 import com.example.model.AirportInfo
 import com.example.model.DecodedMetar
 import com.example.model.DecodedTaf
+import com.example.model.MapLayerMode
+import com.example.model.MapRunwayGeometry
 import com.example.model.NearbyStationSummary
 import com.example.model.PressureUnit
 import com.example.model.RunwayEnd
@@ -48,12 +51,16 @@ data class DeckUiState(
     val isScanningNearby: Boolean = false,
     val nearbyStations: List<NearbyStationSummary> = emptyList(),
     val nearbyError: String? = null,
+    val mapRunways: List<MapRunwayGeometry> = emptyList(),
+    val isLoadingMapRunways: Boolean = false,
+    val mapLayerMode: MapLayerMode = MapLayerMode.SATELLITE,
 )
 
 class WeatherDeckViewModel(application: Application) : AndroidViewModel(application) {
 
     private val moshi = AwcApiService.createMoshi()
     private val apiService = AwcApiService.create(moshi)
+    private val runwayGeometryFetcher = RunwayGeometryFetcher(moshi)
     private val database = SkyDeckDatabase.getInstance(application)
     private val repository = WeatherRepository(apiService, database.stationDao(), moshi)
     private val prefsRepository = UserPreferencesRepository(application)
@@ -87,6 +94,7 @@ class WeatherDeckViewModel(application: Application) : AndroidViewModel(applicat
     val voiceState: StateFlow<VoicePlaybackState> = voiceSpeaker.state
 
     private var fetchJob: Job? = null
+    private var runwayMapJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -171,6 +179,50 @@ class WeatherDeckViewModel(application: Application) : AndroidViewModel(applicat
             it.copy(
                 selectedRunwayId = runwayEnd.id,
                 selectedRunwayHeadingDeg = runwayEnd.headingDeg,
+            )
+        }
+    }
+
+    fun setMapLayerMode(mode: MapLayerMode) {
+        _uiState.update { it.copy(mapLayerMode = mode) }
+    }
+
+    fun selectRunwayByRef(ref: String) {
+        val state = _uiState.value
+        val parts = ref.split("/").map { it.trim().uppercase() }.filter { it.isNotEmpty() }
+        if (parts.isEmpty()) return
+
+        val airportEnds = state.activeAirport?.runwayEnds.orEmpty()
+        val matchingEnds = airportEnds.filter { end ->
+            parts.any { it.equals(end.id, ignoreCase = true) }
+        }
+
+        if (matchingEnds.isNotEmpty()) {
+            val currentIdx = matchingEnds.indexOfFirst { it.id.equals(state.selectedRunwayId, ignoreCase = true) }
+            val chosen = if (currentIdx >= 0 && matchingEnds.size > 1) {
+                matchingEnds[(currentIdx + 1) % matchingEnds.size]
+            } else {
+                val metar = state.activeMetar
+                if (metar != null) pickBestHeadwindRunway(metar, matchingEnds) ?: matchingEnds.first()
+                else matchingEnds.first()
+            }
+            selectRunway(chosen)
+            return
+        }
+
+        // Fallback when runway came solely from OpenStreetMap without AWC runway list
+        val currentIdx = parts.indexOfFirst { it.equals(state.selectedRunwayId, ignoreCase = true) }
+        val chosenEndId = if (currentIdx >= 0 && parts.size > 1) {
+            parts[(currentIdx + 1) % parts.size]
+        } else {
+            parts.first()
+        }
+        val num = chosenEndId.takeWhile { it.isDigit() }.toIntOrNull()
+        val heading = if (num != null && num in 1..36) num * 10 else state.selectedRunwayHeadingDeg
+        _uiState.update {
+            it.copy(
+                selectedRunwayId = chosenEndId,
+                selectedRunwayHeadingDeg = heading,
             )
         }
     }
@@ -315,6 +367,14 @@ class WeatherDeckViewModel(application: Application) : AndroidViewModel(applicat
         errorBanner: String?,
     ) {
         val defaultRunway = pickBestHeadwindRunway(metar, airport?.runwayEnds.orEmpty())
+        val targetLat = metar.lat ?: airport?.lat
+        val targetLon = metar.lon ?: airport?.lon
+        val initialRunways = if (targetLat != null && targetLon != null) {
+            runwayGeometryFetcher.buildFallbackRunways(targetLat, targetLon, airport)
+        } else {
+            emptyList()
+        }
+
         _uiState.update {
             it.copy(
                 searchQuery = metar.icaoId,
@@ -330,7 +390,31 @@ class WeatherDeckViewModel(application: Application) : AndroidViewModel(applicat
                     val snapped = ((d + 5) / 10) * 10
                     if (snapped <= 0) 360 else snapped.coerceIn(10, 360)
                 } ?: 360),
+                mapRunways = initialRunways,
+                isLoadingMapRunways = targetLat != null && targetLon != null,
             )
+        }
+
+        runwayMapJob?.cancel()
+        if (targetLat != null && targetLon != null) {
+            runwayMapJob = viewModelScope.launch {
+                val geometries = runwayGeometryFetcher.fetchRunwayGeometries(
+                    icaoId = metar.icaoId,
+                    lat = targetLat,
+                    lon = targetLon,
+                    airportInfo = airport,
+                )
+                _uiState.update { current ->
+                    if (current.activeMetar?.icaoId == metar.icaoId) {
+                        current.copy(
+                            mapRunways = if (geometries.isNotEmpty()) geometries else current.mapRunways,
+                            isLoadingMapRunways = false,
+                        )
+                    } else {
+                        current
+                    }
+                }
+            }
         }
     }
 

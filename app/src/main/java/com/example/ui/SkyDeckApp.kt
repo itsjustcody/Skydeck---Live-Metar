@@ -22,11 +22,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -61,6 +63,7 @@ import com.example.ui.components.IcaoSearchBar
 import com.example.ui.components.VoiceEqualizerBars
 import com.example.ui.screens.BriefingScreen
 import com.example.ui.screens.ForecastScreen
+import com.example.ui.screens.MapScreen
 import com.example.ui.screens.SettingsSheet
 import com.example.ui.screens.StationsScreen
 import com.example.ui.screens.WindScreen
@@ -78,6 +81,7 @@ enum class SkyDeckTab(
     val unselectedIcon: ImageVector,
 ) {
     BRIEFING("briefing", R.string.nav_briefing, Icons.Filled.Cloud, Icons.Outlined.Cloud),
+    MAP("map", R.string.nav_map, Icons.Filled.Map, Icons.Outlined.Map),
     WIND("wind", R.string.nav_wind, Icons.Filled.Explore, Icons.Outlined.Explore),
     FORECAST("forecast", R.string.nav_forecast, Icons.Filled.Schedule, Icons.Outlined.Schedule),
     STATIONS("stations", R.string.nav_stations, Icons.Filled.LocationOn, Icons.Outlined.LocationOn),
@@ -202,6 +206,8 @@ fun SkyDeckApp(
                                 onToggleFavorite = viewModel::toggleFavoriteActive,
                                 onSelectToken = viewModel::selectToken,
                                 onSelectRunway = viewModel::selectRunway,
+                                onSelectRunwayRef = viewModel::selectRunwayByRef,
+                                onSelectMapLayerMode = viewModel::setMapLayerMode,
                                 onCustomHeadingChange = viewModel::setCustomRunwayHeading,
                                 onToggleVoiceMetar = viewModel::toggleVoiceMetar,
                                 onToggleVoiceTaf = viewModel::toggleVoiceTaf,
@@ -289,6 +295,8 @@ fun SkyDeckApp(
                         onToggleFavorite = viewModel::toggleFavoriteActive,
                         onSelectToken = viewModel::selectToken,
                         onSelectRunway = viewModel::selectRunway,
+                        onSelectRunwayRef = viewModel::selectRunwayByRef,
+                        onSelectMapLayerMode = viewModel::setMapLayerMode,
                         onCustomHeadingChange = viewModel::setCustomRunwayHeading,
                         onToggleVoiceMetar = viewModel::toggleVoiceMetar,
                         onToggleVoiceTaf = viewModel::toggleVoiceTaf,
@@ -401,6 +409,8 @@ private fun SkyDeckTabContent(
     onToggleFavorite: () -> Unit,
     onSelectToken: (Int) -> Unit,
     onSelectRunway: (com.example.model.RunwayEnd) -> Unit,
+    onSelectRunwayRef: (String) -> Unit,
+    onSelectMapLayerMode: (com.example.model.MapLayerMode) -> Unit,
     onCustomHeadingChange: (Int) -> Unit,
     onToggleVoiceMetar: () -> Unit,
     onToggleVoiceTaf: () -> Unit,
@@ -422,6 +432,14 @@ private fun SkyDeckTabContent(
             onSelectToken = onSelectToken,
             onToggleVoiceMetar = onToggleVoiceMetar,
             onChangeVoiceStyle = onChangeVoiceStyle,
+        )
+        SkyDeckTab.MAP -> MapScreen(
+            uiState = uiState,
+            preferences = preferences,
+            onSelectLayerMode = onSelectMapLayerMode,
+            onSelectRunway = onSelectRunway,
+            onSelectRunwayRef = onSelectRunwayRef,
+            onSelectStation = onSelectStation,
         )
         SkyDeckTab.WIND -> WindScreen(
             uiState = uiState,
